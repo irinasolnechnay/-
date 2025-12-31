@@ -1,0 +1,318 @@
+<!DOCTYPE html> <html lang="ru"> <head> <meta charset="UTF-8" /> <meta name="viewport" content="width=device-width, initial-scale=1.0"/> <title>Тренажёр по биологии 10 класс: Клетка (2 уровня)</title> <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+
+<style>
+/* ===== SOHO SAFE WRAP ===== */
+.soho-wrap{
+  width:100%;
+  max-width:100%;
+  overflow-x:hidden;
+  padding:12px;
+  box-sizing:border-box;
+}
+
+/* ===== APP ===== */
+:root{
+  --bg:#f8fafc;
+  --card:#ffffff;
+  --accent:#6366f1;
+  --accent2:#ec4899;
+  --text:#1f2937;
+  --muted:#6b7280;
+  --ok:#16a34a;
+  --bad:#dc2626;
+}
+
+*{
+  box-sizing:border-box;
+  font-family:'Inter',sans-serif;
+}
+
+.app{
+  width:100%;
+  max-width:680px;   /* безопасно для SOHO */
+  margin:0 auto;
+  background:var(--card);
+  border-radius:20px;
+  box-shadow:0 18px 36px rgba(0,0,0,.08);
+  padding:18px;
+}
+
+/* ===== HEADER ===== */
+h1{
+  margin:0;
+  text-align:center;
+  font-size:clamp(1.35rem,4vw,1.8rem);
+}
+.sub{
+  text-align:center;
+  color:var(--muted);
+  margin:6px 0 16px;
+  font-size:.95rem;
+}
+
+.status{
+  display:flex;
+  gap:8px;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  margin-bottom:12px;
+}
+.pill{
+  background:#f1f5f9;
+  border-radius:999px;
+  padding:7px 11px;
+  font-size:.85rem;
+}
+
+/* ===== PROGRESS ===== */
+.progress{
+  height:10px;
+  background:#e5e7eb;
+  border-radius:999px;
+  overflow:hidden;
+  margin-bottom:16px;
+}
+.bar{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  transition:.3s ease;
+}
+
+/* ===== CARD ===== */
+.card{
+  background:#f8fafc;
+  border-radius:16px;
+  padding:16px;
+}
+
+.scene{
+  background:#eef2ff;
+  border-radius:12px;
+  padding:10px 12px;
+  margin-bottom:12px;
+  font-size:.95rem;
+  color:#3730a3;
+}
+
+.question{
+  font-weight:700;
+  margin-bottom:12px;
+  font-size:1.05rem;
+}
+
+.answers{
+  display:grid;
+  gap:10px;
+}
+
+button.option{
+  border:none;
+  border-radius:12px;
+  padding:12px;
+  background:white;
+  cursor:pointer;
+  font-size:.95rem;
+  box-shadow:0 4px 12px rgba(0,0,0,.06);
+  text-align:left;
+}
+button.option:hover{ background:#fdf2f8; }
+button.option:disabled{ opacity:.85; cursor:default; }
+
+.explain{
+  margin-top:14px;
+  font-size:.95rem;
+  line-height:1.4;
+}
+
+.good{ color:var(--ok); font-weight:700; }
+.bad{ color:var(--bad); font-weight:700; }
+
+/* ===== ACTIONS ===== */
+.actions{
+  margin-top:16px;
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.actions button{
+  flex:1;
+  border:none;
+  border-radius:12px;
+  padding:12px;
+  font-weight:700;
+  cursor:pointer;
+}
+.next{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:white;
+}
+.restart{
+  background:#e5e7eb;
+}
+</style>
+</head>
+
+<body>
+<div class="soho-wrap">
+  <div class="app">
+
+    <h1>🧪 Диагностика клетки</h1>
+    <div class="sub">Ты — биолог-диагност. Определи, какие органоиды работают неправильно и почему.</div>
+
+    <div class="status">
+      <div class="pill" id="stepPill">Шаг: 1</div>
+      <div class="pill" id="scorePill">Верно: 0</div>
+      <div class="pill" id="countPill">1 / 8</div>
+    </div>
+
+    <div class="progress"><div class="bar" id="bar"></div></div>
+
+    <div class="card">
+      <div class="scene" id="scene"></div>
+      <div class="question" id="question"></div>
+      <div class="answers" id="answers"></div>
+      <div class="explain" id="explain"></div>
+
+      <div class="actions" id="actions" style="display:none;">
+        <button class="next" id="nextBtn">Дальше ➜</button>
+        <button class="restart" id="restartBtn">В начало</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const steps = [
+{
+scene:"📉 В клетке резко снизился уровень АТФ.",
+q:"Какой органоид ты проверишь в первую очередь?",
+a:["Хлоропласт","Митохондрию","Рибосому"],
+c:1,
+e:"Митохондрии — двумембранные органоиды клеточного дыхания и синтеза АТФ."
+},
+{
+scene:"🔬 В митохондриях повреждены внутренние структуры.",
+q:"Какая деталь строения объясняет падение синтеза АТФ?",
+a:["Матрикс","Кристы","Наружная мембрана"],
+c:1,
+e:"Кристы увеличивают площадь внутренней мембраны, где происходит синтез АТФ."
+},
+{
+scene:"🌱 Нарушена световая фаза фотосинтеза.",
+q:"Какая структура повреждена?",
+a:["Строма","Тилакоиды","Матрикс"],
+c:1,
+e:"Световая фаза фотосинтеза идёт в мембранах тилакоидов."
+},
+{
+scene:"🌱 Растение развивается под землёй.",
+q:"Какие пластиды будут преобладать?",
+a:["Хлоропласты","Лейкопласты","Хромопласты"],
+c:1,
+e:"Лейкопласты — бесцветные пластиды запаса."
+},
+{
+scene:"🧬 В клетке резко усилился синтез белка.",
+q:"Какое изменение наиболее логично?",
+a:["Увеличение полисом","Разрушение центриолей","Повреждение тилакоидов"],
+c:0,
+e:"Полисомы ускоряют синтез белка."
+},
+{
+scene:"🧫 Нарушено деление животной клетки.",
+q:"Какой органоид повреждён?",
+a:["Рибосома","Центросома","Хлоропласт"],
+c:1,
+e:"Центросома участвует в формировании веретена деления."
+},
+{
+scene:"🚩 Нарушено движение жгутиков.",
+q:"Что повреждено?",
+a:["Микротрубочки","Кристы","Строма"],
+c:0,
+e:"Жгутики построены на микротрубочках."
+},
+{
+scene:"📌 Итог диагностики.",
+q:"Какой вывод наиболее общий?",
+a:[
+"Только мембранные органоиды важны",
+"Строение органоида связано с функцией",
+"Все органоиды одинаковы"
+],
+c:1,
+e:"Связь строения и функции — ключевой принцип организации клетки."
+}
+];
+
+let i=0, score=0;
+
+const sceneEl=document.getElementById("scene");
+const qEl=document.getElementById("question");
+const ansEl=document.getElementById("answers");
+const expEl=document.getElementById("explain");
+const actions=document.getElementById("actions");
+const bar=document.getElementById("bar");
+const stepPill=document.getElementById("stepPill");
+const scorePill=document.getElementById("scorePill");
+const countPill=document.getElementById("countPill");
+
+function render(){
+  const s=steps[i];
+  sceneEl.textContent=s.scene;
+  qEl.textContent=s.q;
+  ansEl.innerHTML="";
+  expEl.innerHTML="";
+  actions.style.display="none";
+
+  stepPill.textContent="Шаг: "+(i+1);
+  scorePill.textContent="Верно: "+score;
+  countPill.textContent=(i+1)+" / "+steps.length;
+  bar.style.width=(i/steps.length*100)+"%";
+
+  s.a.forEach((t,idx)=>{
+    const b=document.createElement("button");
+    b.className="option";
+    b.textContent=t;
+    b.onclick=()=>check(idx);
+    ansEl.appendChild(b);
+  });
+}
+
+function check(idx){
+  const s=steps[i];
+  document.querySelectorAll(".option").forEach(b=>b.disabled=true);
+  if(idx===s.c){
+    score++;
+    expEl.innerHTML="<span class='good'>Верно.</span> "+s.e;
+  } else {
+    expEl.innerHTML="<span class='bad'>Ошибка.</span> "+s.e;
+  }
+  scorePill.textContent="Верно: "+score;
+  actions.style.display="flex";
+}
+
+document.getElementById("nextBtn").onclick=()=>{
+  i++;
+  if(i<steps.length){
+    render();
+  } else {
+    sceneEl.textContent="🎉 Диагностика завершена";
+    qEl.textContent="Ты прошёл все этапы анализа клетки.";
+    ansEl.innerHTML="";
+    expEl.innerHTML="Итог: "+score+" / "+steps.length+". Это понимание, а не угадывание.";
+    actions.style.display="flex";
+  }
+};
+
+document.getElementById("restartBtn").onclick=()=>{
+  i=0; score=0; render();
+};
+
+render();
+</script>
+</body>
+</html>
